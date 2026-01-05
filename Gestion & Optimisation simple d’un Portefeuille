@@ -1,0 +1,166 @@
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+
+#define MAX_ACTIFS 10
+
+// Structure d'un actif
+typedef struct {
+    char nom[30];
+    float rendement;
+    float risque;
+} Actif;
+
+Actif portefeuille[MAX_ACTIFS];
+int nb_actifs = 0;
+
+// Ajouter un actif
+void ajouterActif() {
+    if (nb_actifs >= MAX_ACTIFS) {
+        printf("Portefeuille plein !\n");
+        return;
+    }
+
+    printf("Nom de l'actif: ");
+    scanf("%s", portefeuille[nb_actifs].nom);
+
+    printf("Rendement attendu (en %%): ");
+    scanf("%f", &portefeuille[nb_actifs].rendement);
+
+    printf("Risque (ecart-type en %%): ");
+    scanf("%f", &portefeuille[nb_actifs].risque);
+
+    nb_actifs++;
+    printf("Actif ajoute avec succes.\n");
+}
+
+// Afficher le portefeuille
+void afficherPortefeuille() {
+    if (nb_actifs == 0) {
+        printf("Aucun actif dans le portefeuille.\n");
+        return;
+    }
+
+    printf("\n--- Portefeuille ---\n");
+    for (int i = 0; i < nb_actifs; i++) {
+        printf("%d. %s | Rendement: %.2f%% | Risque: %.2f%%\n",
+               i + 1,
+               portefeuille[i].nom,
+               portefeuille[i].rendement,
+               portefeuille[i].risque);
+    }
+}
+
+// Calcul du rendement du portefeuille
+void calculRendement() {
+    if (nb_actifs == 0) {
+        printf("Portefeuille vide.\n");
+        return;
+    }
+
+    float rendement_total = 0;
+    float poids = 1.0 / nb_actifs;
+
+    for (int i = 0; i < nb_actifs; i++) {
+        rendement_total += poids * portefeuille[i].rendement;
+    }
+
+    printf("Rendement du portefeuille: %.2f%%\n", rendement_total);
+}
+
+// Calcul du risque du portefeuille (simplifie)
+void calculRisque() {
+    if (nb_actifs == 0) {
+        printf("Portefeuille vide.\n");
+        return;
+    }
+
+    float risque_total = 0;
+    float poids = 1.0 / nb_actifs;
+
+    for (int i = 0; i < nb_actifs; i++) {
+        risque_total += poids * portefeuille[i].risque;
+    }
+
+    printf("Risque du portefeuille: %.2f%%\n", risque_total);
+}
+
+// Optimisation simple
+void optimiserPortefeuille() {
+    if (nb_actifs == 0) {
+        printf("Portefeuille vide.\n");
+        return;
+    }
+
+    int choix;
+    printf("\n1. Maximiser le rendement\n");
+    printf("2. Minimiser le risque\n");
+    printf("Choix: ");
+    scanf("%d", &choix);
+
+    int index_optimal = 0;
+
+    for (int i = 1; i < nb_actifs; i++) {
+        if (choix == 1) {
+            if (portefeuille[i].rendement > portefeuille[index_optimal].rendement) {
+                index_optimal = i;
+            }
+        } else if (choix == 2) {
+            if (portefeuille[i].risque < portefeuille[index_optimal].risque) {
+                index_optimal = i;
+            }
+        }
+    }
+
+    printf("\nActif optimal:\n");
+    printf("Nom: %s\n", portefeuille[index_optimal].nom);
+    printf("Rendement: %.2f%%\n", portefeuille[index_optimal].rendement);
+    printf("Risque: %.2f%%\n", portefeuille[index_optimal].risque);
+}
+
+// Menu principal
+void menu() {
+    printf("\n=== Gestion & Optimisation du Portefeuille ===\n");
+    printf("1. Ajouter un actif\n");
+    printf("2. Afficher le portefeuille\n");
+    printf("3. Calculer le rendement\n");
+    printf("4. Calculer le risque\n");
+    printf("5. Optimiser le portefeuille\n");
+    printf("0. Quitter\n");
+    printf("Choix: ");
+}
+
+int main() {
+    int choix;
+
+    do {
+        menu();
+        scanf("%d", &choix);
+
+        switch (choix) {
+            case 1:
+                ajouterActif();
+                break;
+            case 2:
+                afficherPortefeuille();
+                break;
+            case 3:
+                calculRendement();
+                break;
+            case 4:
+                calculRisque();
+                break;
+            case 5:
+                optimiserPortefeuille();
+                break;
+            case 0:
+                printf("Fin du programme.\n");
+                break;
+            default:
+                printf("Choix invalide.\n");
+        }
+
+    } while (choix != 0);
+
+    return 0;
+}
